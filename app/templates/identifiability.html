@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="identStatus" class="alert hidden"></div>
+
+<div class="grid grid-2" style="margin-bottom:16px;">
+  <div class="panel">
+    <h2 class="panel-title">1. Matched Cross-Stage Fault Pair Experiment</h2>
+    <p style="color:var(--muted); margin-top:0;">
+      Compares <strong>Scenario A</strong> (Sensor channel 0 zeroed) vs <strong>Scenario B</strong> (Sensor normal, Preprocessing zeros channel 0) and checks numerical equivalence of downstream model inputs.
+    </p>
+    <div class="form-group">
+      <label class="form-label" for="pairSampleId">Sample ID</label>
+      <select id="pairSampleId" class="form-control">
+        {% for s in sample_ids %}
+        <option value="{{ s }}">{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button id="runMatchedPairBtn" class="btn btn-primary">Run Matched-Fault Pair</button>
+
+    <div id="matchedPairResult" class="hidden" style="margin-top:14px;">
+      <div id="pairNote" class="alert alert-warning"></div>
+      <div id="pairMetrics" class="kpi-sub" style="margin-bottom:8px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Scenario</th><th>Pred</th><th>S1 Hash</th><th>Model In Hash</th><th>S1 Ch0 Zero</th></tr></thead>
+          <tbody id="pairTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">2. Instrumentation Ablation Study (L0 → L3)</h2>
+    <p style="color:var(--muted); margin-top:0;">
+      Executes real fault scenarios across all 4 stages and measures actual attribution accuracy, coverage, selective risk, and overhead at each observability level.
+    </p>
+    <div class="form-group">
+      <label class="form-label" for="ablationMethod">Diagnostic Engine</label>
+      <select id="ablationMethod" class="form-control">
+        <option value="INSTRUMENTATION_AWARE">Instrumentation-Aware (Proposed)</option>
+        <option value="RANDOM_FOREST">Random Forest Baseline</option>
+        <option value="RULE_BASED">Rule-Based Baseline</option>
+      </select>
+    </div>
+    <button id="runAblationBtn" class="btn btn-blue">Run L0-L3 Ablation Study</button>
+
+    <div id="ablationResult" class="hidden" style="margin-top:14px;">
+      <canvas id="ablationCanvas" class="chart-canvas"></canvas>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead><tr><th>Level</th><th>Acc</th><th>Macro F1</th><th>Coverage</th><th>False-Certain</th><th>Sel. Risk</th><th>Overhead</th></tr></thead>
+          <tbody id="ablationTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

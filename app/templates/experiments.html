@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h2 class="panel-title">Experiment History</h2>
+  {% if experiments %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th><th>Dataset</th><th>Sample</th><th>Stage</th><th>Fault</th><th>Obs.</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in experiments %}
+        <tr>
+          <td><strong>{{ e.experiment_code }}</strong></td>
+          <td>{{ e.dataset_name }}</td>
+          <td>{{ e.sample_id }}</td>
+          <td>{{ e.fault_stage }}</td>
+          <td>{{ e.fault_type }}</td>
+          <td>{{ e.observability_level }}</td>
+          <td><span class="badge badge-info">{{ e.status }}</span></td>
+          <td style="display:flex; gap:6px;">
+            {% if e.faulty_run_id %}
+            <a class="btn btn-sm" href="/pipeline-trace?run_id={{ e.faulty_run_id }}">Trace</a>
+            {% endif %}
+            <a class="btn btn-sm" href="/api/experiments/{{ e.id }}/export?fmt=csv">CSV</a>
+            <a class="btn btn-sm" href="/api/experiments/{{ e.id }}/export?fmt=json">JSON</a>
+            {% if user.role.value in ['ADMIN', 'RESEARCHER'] %}
+            <button class="btn btn-sm btn-danger" data-delete-exp="{{ e.id }}">Delete</button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">No experiments recorded yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

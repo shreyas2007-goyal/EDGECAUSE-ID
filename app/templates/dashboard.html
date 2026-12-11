@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid grid-4" style="margin-bottom:16px;">
+  <div class="panel">
+    <div class="kpi-label">Selected Dataset</div>
+    <div class="kpi-value" style="font-size:16px;">{{ dataset.name if dataset else 'No dataset loaded' }}</div>
+    <div class="kpi-sub">{{ dataset.num_samples ~ ' windows' if dataset else 'Import HAPT or benchmark data' }}</div>
+  </div>
+  <div class="panel">
+    <div class="kpi-label">Loaded Model</div>
+    <div class="kpi-value" style="font-size:16px;">{{ model.version if model else 'Model not trained' }}</div>
+    <div class="kpi-sub">{{ ('Test Acc: ' ~ model.test_accuracy) if model else 'Train 1D CNN in Dataset Manager' }}</div>
+  </div>
+  <div class="panel">
+    <div class="kpi-label">Completed Experiments</div>
+    <div class="kpi-value">{{ exp_count if exp_count > 0 else '0' }}</div>
+    <div class="kpi-sub">{{ 'Latest: ' ~ recent_exps[0].experiment_code if recent_exps else 'No experiments yet.' }}</div>
+  </div>
+  <div class="panel">
+    <div class="kpi-label">Pipeline Status</div>
+    <div class="kpi-value" style="font-size:16px;">{{ 'Ready' if (dataset and model) else 'Setup Required' }}</div>
+    <div class="kpi-sub">4-stage CPU/CUDA inference</div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:16px;">
+  <h2 class="panel-title">Pipeline Health (4-Stage Architecture)</h2>
+  <div class="pipeline-strip">
+    <div class="stage-box">
+      <h4>1. Sensor Acquisition</h4>
+      <p>{{ 'Active (' ~ dataset.num_channels ~ ' channels @ ' ~ dataset.sampling_rate_hz ~ ' Hz)' if dataset else 'Awaiting dataset' }}</p>
+    </div>
+    <div class="stage-box">
+      <h4>2. Data Preprocessing</h4>
+      <p>{{ 'Window=' ~ dataset.window_size ~ ', Z-score norm' if dataset else 'Awaiting dataset' }}</p>
+    </div>
+    <div class="stage-box">
+      <h4>3. AI Model Inference</h4>
+      <p>{{ 'ActivityCNN1D (' ~ model.version ~ ')' if model else 'Model not trained' }}</p>
+    </div>
+    <div class="stage-box">
+      <h4>4. Runtime &amp; Output</h4>
+      <p>Sequence tracking &amp; latency trace</p>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-bottom:16px;">
+  <div class="panel">
+    <h2 class="panel-title">Sensor Signal Preview (Actual Recorded Window)</h2>
+    {% if preview_signal %}
+      <canvas id="overviewSignalCanvas" class="chart-canvas" data-signal='{{ preview_signal | tojson }}'></canvas>
+    {% else %}
+      <div class="empty-state">No dataset loaded yet. Use Quick Actions to initialize dataset.</div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Quick Actions &amp; Research Question</h2>
+    <p style="color:var(--muted); margin-top:0;">
+      <strong>Research Question:</strong> What minimum internal instrumentation is required to distinguish different faults occurring across an Edge-AI inference pipeline?
+    </p>
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      {% if user.role.value in ['ADMIN', 'RESEARCHER'] %}
+      <button class="btn btn-primary" data-quick-action="init-dataset">Load / Verify Dataset</button>
+      <button class="btn btn-blue" data-quick-action="train-model">Train 1D CNN Model</button>
+      <a class="btn" href="/fault-lab">Inject Fault</a>
+      <a class="btn" href="/identifiability">Compare Instrumentation (L0–L3)</a>
+      {% endif %}
+      <a class="btn" href="/diagnosis">Run Diagnosis</a>
+      <a class="btn" href="/reports">Generate Report</a>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="panel">
+    <h2 class="panel-title">Recent Experiments</h2>
+    {% if recent_exps %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Sample</th><th>Obs.</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for e in recent_exps %}
+          <tr>
+            <td><strong>{{ e.experiment_code }}</strong></td>
+            <td>{{ e.sample_id }}</td>
+            <td>{{ e.observability_level }}</td>
+            <td><span class="badge badge-info">{{ e.status }}</span></td>
+            <td><a class="btn btn-sm" href="/experiments">View</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">No experiments yet. Run a fault injection or ablation study to populate history.</div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Diagnostic Summary</h2>
+    {% if recent_diags %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Run</th><th>Method</th><th>Level</th><th>Predicted</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for d in recent_diags %}
+          <tr>
+            <td>#{{ d.run_id }}</td>
+            <td>{{ d.method }}</td>
+            <td>{{ d.observability_level }}</td>
+            <td>{{ d.predicted_stage }}</td>
+            <td><span class="badge {{ 'badge-warning' if d.abstained else 'badge-success' }}">{{ d.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">Not evaluated. Run blind diagnosis on an experiment run.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

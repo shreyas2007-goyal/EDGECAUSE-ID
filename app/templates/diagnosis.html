@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="diagStatus" class="alert hidden"></div>
+<div class="alert alert-info"><strong>Blind Diagnosis Guarantee:</strong> The diagnostic engine has zero access to evaluator-only fault-injection ground-truth tables and may abstain when evidence is insufficient.</div>
+
+<div class="grid grid-sidebar">
+  <div class="panel">
+    <h2 class="panel-title">Run Blind Diagnosis</h2>
+    <form id="diagnosisForm">
+      <div class="form-group">
+        <label class="form-label" for="diagRunId">Pipeline Run</label>
+        <select id="diagRunId" class="form-control">
+          {% for r in runs %}
+          <option value="{{ r.id }}">Run #{{ r.id }} ({{ r.run_type }} • {{ r.predicted_label }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="diagMethod">Diagnostic Method</label>
+        <select id="diagMethod" class="form-control">
+          <option value="INSTRUMENTATION_AWARE">Proposed: Instrumentation-Aware</option>
+          <option value="RANDOM_FOREST">Baseline: Random Forest</option>
+          <option value="RULE_BASED">Baseline: Rule-Based Monitoring</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="diagLevel">Observability Level</label>
+        <select id="diagLevel" class="form-control">
+          <option value="L3">L3 — Complete stage traces</option>
+          <option value="L2">L2 — Preprocessed + Model + Runtime</option>
+          <option value="L1">L1 — Model + Runtime</option>
+          <option value="L0">L0 — Final prediction only</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Execute Blind Diagnosis</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Diagnostic Output &amp; Evidence</h2>
+    <div id="diagResultPanel" class="hidden">
+      <div style="margin-bottom:12px;">
+        <div id="diagStageOut" class="kpi-value" style="font-size:18px;"></div>
+        <div id="diagConfOut" class="kpi-sub"></div>
+      </div>
+      <div class="grid grid-2">
+        <div>
+          <h3 class="panel-title">Supporting Evidence</h3>
+          <ul id="diagEvidenceList" style="padding-left:18px;"></ul>
+          <h3 class="panel-title">Missing Observations</h3>
+          <ul id="diagMissingList" style="padding-left:18px;"></ul>
+        </div>
+        <div>
+          <h3 class="panel-title">Ranked Candidate Stages</h3>
+          <table><thead><tr><th>Stage</th><th>Posterior</th></tr></thead><tbody id="diagRankedBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+    {% if not runs %}
+      <div class="empty-state">No pipeline runs available yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

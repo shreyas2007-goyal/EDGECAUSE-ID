@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="traceStatus" class="alert hidden"></div>
+
+<div class="panel" style="margin-bottom:16px;">
+  <div class="grid grid-3" style="align-items:end;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label class="form-label" for="traceRunSelect">Select Pipeline Run</label>
+      <select id="traceRunSelect" class="form-control">
+        {% for r in runs %}
+        <option value="{{ r.id }}" {{ 'selected' if selected_run_id == r.id else '' }}>Run #{{ r.id }} ({{ r.run_type }} • {{ r.predicted_label }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label class="form-label" for="traceLevelSelect">Observability Filter</label>
+      <select id="traceLevelSelect" class="form-control">
+        <option value="L3">L3 — All 4 Stages</option>
+        <option value="L2">L2 — Stages 2, 3, 4</option>
+        <option value="L1">L1 — Stages 3, 4</option>
+        <option value="L0">L0 — Stage 4 Only</option>
+      </select>
+    </div>
+    <div><button id="loadTraceBtn" class="btn btn-primary" style="width:100%;">Load Stage Trace</button></div>
+  </div>
+</div>
+
+{% if runs %}
+<div id="traceSummary" class="alert alert-info">Select a run to inspect stage observability.</div>
+<div id="traceTimeline" class="pipeline-strip" style="margin-bottom:16px;"></div>
+
+<div class="panel" data-tabs>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="raw">Raw / Sensor Signal</button>
+    <button class="tab-btn" data-tab="prep">Preprocessed Tensor</button>
+    <button class="tab-btn" data-tab="json">Stage Traces &amp; Metadata</button>
+  </div>
+  <div class="tab-pane active" data-pane="raw"><canvas id="traceRawCanvas" class="chart-canvas"></canvas></div>
+  <div class="tab-pane" data-pane="prep"><canvas id="tracePrepCanvas" class="chart-canvas"></canvas></div>
+  <div class="tab-pane" data-pane="json"><pre id="rawJsonPre" style="max-height:360px; overflow:auto; font-size:12px;"></pre></div>
+</div>
+{% else %}
+<div class="empty-state">No pipeline runs recorded yet. Run an experiment in Fault Injection Lab first.</div>
+{% endif %}
+{% endblock %}

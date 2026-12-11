@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not summary.evaluated %}
+  <div class="empty-state">{{ summary.message }}</div>
+{% else %}
+<div class="grid grid-4" style="margin-bottom:16px;">
+  <div class="panel"><div class="kpi-label">Clean Model Accuracy</div><div class="kpi-value">{{ summary.clean_model_accuracy if summary.clean_model_accuracy is not none else 'Not evaluated' }}</div></div>
+  <div class="panel"><div class="kpi-label">Clean Macro F1</div><div class="kpi-value">{{ summary.clean_macro_f1 if summary.clean_macro_f1 is not none else 'Not evaluated' }}</div></div>
+  <div class="panel"><div class="kpi-label">p50 / p95 Latency</div><div class="kpi-value" style="font-size:17px;">{{ summary.p50_latency_ms }} / {{ summary.p95_latency_ms }} ms</div></div>
+  <div class="panel"><div class="kpi-label">Replay Recovery Rate</div><div class="kpi-value">{{ summary.recovery_summary.recovery_rate if summary.recovery_summary.recovery_rate is not none else 'Not evaluated' }}</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="panel">
+    <h2 class="panel-title">Diagnostic Method Comparison (Real Measured Runs)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Runs</th><th>Attr. Acc</th><th>Macro F1</th><th>Coverage</th><th>False-Certain</th><th>Sel. Risk</th></tr></thead>
+        <tbody>
+          {% for m in summary.methods %}
+          <tr>
+            <td><strong>{{ m.method }}</strong></td>
+            <td>{{ m.count }}</td>
+            <td>{{ m.attribution_accuracy if m.evaluated else 'Not evaluated' }}</td>
+            <td>{{ m.macro_f1 if m.evaluated else 'Not evaluated' }}</td>
+            <td>{{ m.diagnostic_coverage if m.evaluated else 'Not evaluated' }}</td>
+            <td>{{ m.false_certain_rate if m.evaluated else 'Not evaluated' }}</td>
+            <td>{{ m.selective_risk if m.evaluated else 'Not evaluated' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Attribution Accuracy by Method</h2>
+    <canvas id="benchmarkChart" class="chart-canvas" data-methods='{{ summary.methods | tojson }}'></canvas>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

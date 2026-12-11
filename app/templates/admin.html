@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="adminStatus" class="alert hidden"></div>
+
+{% if active_page == 'admin' %}
+<div class="grid grid-sidebar">
+  <div class="panel">
+    <h2 class="panel-title">Provision New User</h2>
+    <form id="createUserForm">
+      <div class="form-group">
+        <label class="form-label" for="newUsername">Username</label>
+        <input id="newUsername" type="text" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="newEmail">Email</label>
+        <input id="newEmail" type="email" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="newFullName">Full Name</label>
+        <input id="newFullName" type="text" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="newUserRole">Role</label>
+        <select id="newUserRole" class="form-control">
+          <option value="RESEARCHER">RESEARCHER</option>
+          <option value="VIEWER">VIEWER</option>
+          <option value="ADMIN">ADMIN</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="newUserPw">Initial Password</label>
+        <input id="newUserPw" type="password" class="form-control" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Registered Accounts</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td><strong>{{ u.username }}</strong></td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge badge-info">{{ u.role.value }}</span></td>
+            <td><span class="badge {{ 'badge-success' if u.is_active else 'badge-error' }}">{{ 'Active' if u.is_active else 'Disabled' }}</span></td>
+            <td style="display:flex; gap:6px;">
+              <button class="btn btn-sm" data-toggle-user="{{ u.id }}" data-active="{{ 'true' if u.is_active else 'false' }}">
+                {{ 'Disable' if u.is_active else 'Enable' }}
+              </button>
+              <button class="btn btn-sm" data-revoke-user="{{ u.id }}">Revoke Sessions</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="panel">
+  <h2 class="panel-title">Security &amp; Audit Log (Latest 100 Events)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Resource</th><th>Outcome</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for e in audit_events %}
+        <tr>
+          <td>{{ e.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td>{{ e.actor_username }}</td>
+          <td><strong>{{ e.event_type }}</strong></td>
+          <td>{{ e.resource }}</td>
+          <td><span class="badge {{ 'badge-success' if e.outcome == 'SUCCESS' else 'badge-warning' }}">{{ e.outcome }}</span></td>
+          <td>{{ e.ip_address }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

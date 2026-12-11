@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-theme-pref="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — EDGECAUSE-ID</title>
+  <link rel="icon" type="image/png" href="/static/images/icon-dark.png?v=4" />
+  <link rel="stylesheet" href="/static/css/login.css?v=4" />
+</head>
+<body>
+  <div class="login-shell">
+    <div class="theme-corner">
+      <select id="loginThemeSelect" class="theme-select" aria-label="Select theme">
+        <option value="system">System Theme</option>
+        <option value="light">Light Theme</option>
+        <option value="dark">Dark Theme</option>
+      </select>
+    </div>
+
+    <div class="circuit-grid" aria-hidden="true"></div>
+    <svg class="waveform-bg" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave-1" d="M0,100 Q90,20 180,100 T360,100 T540,100 T720,100 T900,100 T1080,100 T1260,100 T1440,100"
+            fill="none" stroke-width="2" />
+      <path class="wave-2" d="M0,120 Q120,175 240,120 T480,120 T720,120 T960,120 T1200,120 T1440,120"
+            fill="none" stroke-width="1.5" />
+    </svg>
+
+    <div class="login-layout">
+      <section class="login-context">
+        <div class="context-badge">Edge-AI Reliability Research Platform</div>
+        <h1>Cross-Stage Fault Identifiability in Edge-AI Inference Pipelines</h1>
+        <p>
+          Investigate why Edge-AI predictions fail, test what minimum internal instrumentation
+          distinguishes cross-stage fault origins, and verify candidate repairs through counterfactual replay.
+        </p>
+        <div class="stage-pills">
+          <span class="stage-pill">1. Sensor Acquisition</span>
+          <span class="stage-pill">2. Data Preprocessing</span>
+          <span class="stage-pill">3. AI Model Inference</span>
+          <span class="stage-pill">4. Runtime &amp; Output</span>
+        </div>
+      </section>
+
+      <main class="glass-card" role="main" aria-labelledby="loginHeading">
+        <div class="glass-brand-row">
+          <div class="glass-brand-left">
+            <img src="/static/images/icon-light.png?v=4" alt="EDGECAUSE-ID" width="34" height="34" class="logo-light" />
+            <img src="/static/images/icon-dark.png?v=4" alt="EDGECAUSE-ID" width="34" height="34" class="logo-dark" />
+            <div class="glass-brand">EDGECAUSE-ID</div>
+          </div>
+        </div>
+        <div class="glass-sub">Edge-AI Fault Diagnosis &amp; Identifiability Platform</div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tabSignIn" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <div id="loginError" class="inline-error" role="alert" aria-live="polite"></div>
+
+        <!-- SIGN IN PANEL -->
+        <form id="loginForm" novalidate>
+          <h2 id="loginHeading" class="glass-heading">Welcome back.</h2>
+          <p class="glass-support">Sign in to access your research workspace.</p>
+
+          <div class="field">
+            <label for="identifier">Email address or username</label>
+            <div class="input-wrap">
+              <input id="identifier" name="identifier" type="text" autocomplete="username" required
+                     placeholder="yourname@gmail.com or username" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <input id="password" name="password" type="password" autocomplete="current-password" required
+                     placeholder="Enter your password" />
+              <button type="button" id="pwToggle" class="pw-toggle" aria-label="Toggle password visibility">Show</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberSession" name="remember_session" />
+              <span>Remember session</span>
+            </label>
+            <span>Isolated per-user workspace</span>
+          </div>
+
+          <button type="submit" id="signInBtn" class="btn-signin">Sign In</button>
+        </form>
+
+        <!-- SIGN UP PANEL (2-STEP EMAIL OTP + PHONE) -->
+        <form id="registerForm" class="hidden" novalidate>
+          <h2 class="glass-heading">Create researcher account.</h2>
+          <p class="glass-support">Verify via Email OTP (Gmail or any email).</p>
+
+          <div id="regStep1">
+            <div class="field">
+              <label for="regUsername">Username</label>
+              <input id="regUsername" type="text" required placeholder="e.g. alice_edge" />
+            </div>
+            <div class="field">
+              <label for="regEmail">Email address</label>
+              <input id="regEmail" type="email" required placeholder="alice@gmail.com" />
+            </div>
+            <div class="field">
+              <label for="regPhone">Phone Number (optional)</label>
+              <input id="regPhone" type="text" placeholder="+919876543210" />
+            </div>
+            <div class="field">
+              <label for="regPassword">Password (min 10 chars, upper/lower/digit/special)</label>
+              <input id="regPassword" type="password" required placeholder="Strong#Pass2026" />
+            </div>
+            <button type="button" id="sendOtpBtn" class="btn-signin">Send Verification OTP</button>
+          </div>
+
+          <div id="regStep2" class="hidden">
+            <div id="otpNotice" class="form-row" style="margin-bottom:12px;"></div>
+            <div class="field">
+              <label for="regOtpCode">6-Digit Email OTP Code</label>
+              <input id="regOtpCode" type="text" maxlength="6" placeholder="123456" />
+            </div>
+            <button type="submit" id="signUpBtn" class="btn-signin">Verify OTP &amp; Create Account</button>
+            <button type="button" id="backStep1Btn" class="pw-toggle" style="position:static; margin-top:10px; display:block;">Back to edit details</button>
+          </div>
+        </form>
+
+        <div class="glass-footer">
+          EDGECAUSE-ID | Research &amp; Engineering Platform
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="/static/js/login.js?v=4"></script>
+</body>
+</html>

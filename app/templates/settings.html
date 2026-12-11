@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="settingsStatus" class="alert hidden"></div>
+
+<div class="grid grid-sidebar" style="margin-bottom:16px;">
+  <div class="panel">
+    <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+      {% if user.avatar_filename %}
+        <img id="profileAvatarImg" src="/auth/avatar/{{ user.id }}" alt="Profile photo" class="avatar-circle" />
+      {% else %}
+        <div id="profileAvatarFallback" class="avatar-circle">{{ user.username[:2].upper() }}</div>
+      {% endif %}
+      <div>
+        <h2 style="margin:0; font-size:18px; color:var(--navy);">{{ user.full_name or user.username }}</h2>
+        <div style="font-size:13px; color:var(--muted);">{{ user.title_role or 'Edge-AI Researcher' }}</div>
+        <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="badge badge-info">{{ user.role.value }}</span>
+          <span class="badge {{ 'badge-success' if user.email_verified else 'badge-warning' }}">
+            {{ 'Email Verified' if user.email_verified else 'Email Unverified' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <form id="avatarUploadForm" style="margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--border);">
+      <label class="form-label" for="avatarFileInput">Update Profile Photo (.png, .jpg, .webp)</label>
+      <div style="display:flex; gap:8px;">
+        <input id="avatarFileInput" type="file" accept=".png,.jpg,.jpeg,.webp" class="form-control" />
+        <button type="submit" class="btn btn-sm btn-primary">Upload</button>
+      </div>
+    </form>
+
+    <div style="display:grid; gap:10px; font-size:13px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span><strong>Email:</strong> {{ user.email }}</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span><strong>Phone:</strong> {{ user.phone_number or 'Not provided' }}</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+        <span><strong>Organization:</strong> {{ user.organization or 'Not specified' }}</span>
+      </div>
+      <div style="margin-top:6px;">
+        <strong>About:</strong>
+        <p style="margin:4px 0 0; color:var(--muted);">{{ user.bio or 'Add a short research bio on the right to personalize your workspace profile.' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="gap:16px;">
+    <div class="panel">
+      <h2 class="panel-title">Edit Profile &amp; About</h2>
+      <form id="profileUpdateForm">
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label" for="profFullName">Full Name</label>
+            <input id="profFullName" type="text" class="form-control" value="{{ user.full_name }}" placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profTitle">Title / Specialization</label>
+            <input id="profTitle" type="text" class="form-control" value="{{ user.title_role }}" placeholder="e.g. Embedded-AI Engineer" />
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label" for="profOrg">Organization / Lab</label>
+            <input id="profOrg" type="text" class="form-control" value="{{ user.organization }}" placeholder="e.g. Amrapali University" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profPhone">Phone Number</label>
+            <input id="profPhone" type="text" class="form-control" value="{{ user.phone_number }}" placeholder="+919876543210" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profBio">About / Research Focus</label>
+          <textarea id="profBio" rows="3" class="form-control" placeholder="Describe your Edge-AI reliability research focus...">{{ user.bio }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Profile Details</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">Change Password</h2>
+      <form id="changePwForm">
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label" for="curPw">Current Password</label>
+            <input id="curPw" type="password" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="newPw">New Password (min 10 chars)</label>
+            <input id="newPw" type="password" class="form-control" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-blue">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

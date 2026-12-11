@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="replayErr" class="alert hidden"></div>
+
+<div class="grid grid-sidebar">
+  <div class="panel">
+    <h2 class="panel-title">Candidate Repair &amp; Counterfactual Replay</h2>
+    <form id="replayForm">
+      <div class="form-group">
+        <label class="form-label" for="replayRunId">Faulty Pipeline Run</label>
+        <select id="replayRunId" class="form-control">
+          {% for r in runs %}
+          <option value="{{ r.id }}">Run #{{ r.id }} ({{ r.predicted_label }} • conf={{ r.confidence }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="replayAction">Candidate Repair Action</label>
+        <select id="replayAction" class="form-control">
+          <option value="restore_sensor">Restore original uncorrupted sensor signal</option>
+          <option value="restore_preprocessing">Restore calibrated preprocessing parameters</option>
+          <option value="restore_model">Restore verified model checkpoint</option>
+          <option value="reexecute_runtime">Re-execute runtime stage</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Execute Counterfactual Replay</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Before vs. After Replay Verification</h2>
+    <div id="replayResult" class="hidden">
+      <div class="grid grid-4" style="margin-bottom:14px;">
+        <div><div class="kpi-label">Before</div><div id="replayBefore" class="kpi-value" style="font-size:15px;"></div></div>
+        <div><div class="kpi-label">After</div><div id="replayAfter" class="kpi-value" style="font-size:15px;"></div></div>
+        <div><div class="kpi-label">Ground Truth</div><div id="replayTruth" class="kpi-value" style="font-size:15px;"></div></div>
+        <div><div class="kpi-label">Recovery Status</div><div style="margin-top:6px;"><span id="replayStatusBadge" class="badge badge-info"></span></div></div>
+      </div>
+      <div id="replaySummary" class="alert alert-info"></div>
+    </div>
+
+    <h3 class="panel-title">Recent Replay Trials</h3>
+    {% if trials %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Run</th><th>Action</th><th>Before</th><th>After</th><th>Ground Truth</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for t in trials %}
+          <tr>
+            <td>#{{ t.original_run_id }}</td>
+            <td>{{ t.repair_action }}</td>
+            <td>{{ t.before_prediction }}</td>
+            <td>{{ t.after_prediction }}</td>
+            <td>{{ t.ground_truth_label }}</td>
+            <td><span class="badge {{ 'badge-success' if t.recovery_status == 'RECOVERED' else 'badge-warning' }}">{{ t.recovery_status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">No replay trials executed yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

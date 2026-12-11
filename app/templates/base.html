@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme-pref="{{ user.theme_preference if user else 'system' }}" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }} — EDGECAUSE-ID</title>
+  <link rel="icon" type="image/png" href="/static/images/icon-dark.png?v=4" />
+  <link rel="stylesheet" href="/static/css/app.css?v=4" />
+</head>
+<body data-page="{{ active_page }}">
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <img src="/static/images/icon-light.png?v=3" alt="EDGECAUSE-ID" width="34" height="34" class="brand-mark brand-logo-light" />
+          <img src="/static/images/icon-dark.png?v=3" alt="EDGECAUSE-ID" width="34" height="34" class="brand-mark brand-logo-dark" />
+          <div style="min-width:0;">
+            <div class="brand-title">EDGECAUSE-ID</div>
+            <div class="brand-sub">Edge-AI Fault Identifiability</div>
+          </div>
+        </div>
+        <button id="sidebarToggle" class="btn btn-sm" type="button" aria-label="Toggle navigation">☰</button>
+      </div>
+
+      <ul class="nav-list">
+        <li class="nav-item"><a href="/overview" class="{{ 'active' if active_page == 'overview' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span class="nav-label">Overview</span></a></li>
+
+        <li class="nav-item"><a href="/dashboard" class="{{ 'active' if active_page == 'dashboard' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+          <span class="nav-label">Research Dashboard</span></a></li>
+
+        <li class="nav-item"><a href="/datasets" class="{{ 'active' if active_page == 'datasets' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span class="nav-label">Dataset Manager</span></a></li>
+
+        {% if user.role.value in ['ADMIN', 'RESEARCHER'] %}
+        <li class="nav-item"><a href="/fault-lab" class="{{ 'active' if active_page == 'fault_lab' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span class="nav-label">Fault Injection Lab</span></a></li>
+        {% endif %}
+
+        <li class="nav-item"><a href="/pipeline-trace" class="{{ 'active' if active_page == 'pipeline_trace' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span class="nav-label">Pipeline Trace Explorer</span></a></li>
+
+        <li class="nav-item"><a href="/diagnosis" class="{{ 'active' if active_page == 'diagnosis' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="nav-label">Diagnosis Engine</span></a></li>
+
+        <li class="nav-item"><a href="/identifiability" class="{{ 'active' if active_page == 'identifiability' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span class="nav-label">Identifiability Analysis</span></a></li>
+
+        {% if user.role.value in ['ADMIN', 'RESEARCHER'] %}
+        <li class="nav-item"><a href="/replay" class="{{ 'active' if active_page == 'replay' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span class="nav-label">Counterfactual Replay</span></a></li>
+        {% endif %}
+
+        <li class="nav-item"><a href="/experiments" class="{{ 'active' if active_page == 'experiments' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v4l4 9a2 2 0 0 1-1.8 3H6.8A2 2 0 0 1 5 16l4-9V3z"/></svg>
+          <span class="nav-label">Experiments</span></a></li>
+
+        <li class="nav-item"><a href="/benchmark" class="{{ 'active' if active_page == 'benchmark' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="nav-label">Benchmark &amp; Evaluation</span></a></li>
+
+        <li class="nav-item"><a href="/reports" class="{{ 'active' if active_page == 'reports' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="nav-label">Reports</span></a></li>
+
+        {% if user.role.value == 'ADMIN' %}
+        <li class="nav-item"><a href="/admin" class="{{ 'active' if active_page == 'admin' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          <span class="nav-label">User Management</span></a></li>
+
+        <li class="nav-item"><a href="/security-audit" class="{{ 'active' if active_page == 'security_audit' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="nav-label">Security &amp; Audit</span></a></li>
+        {% endif %}
+
+        <li class="nav-item"><a href="/settings" class="{{ 'active' if active_page == 'settings' else '' }}">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-label">Settings</span></a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-meta">
+          <div class="sidebar-user-name">{{ user.username }}</div>
+          <div class="sidebar-user-role">Role: {{ user.role.value }} • {{ env_name }}</div>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm" type="button" style="width:100%;">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="btn btn-sm" type="button" aria-label="Open menu">☰</button>
+          <div>
+            <h1 class="page-h1">{{ page_title }}</h1>
+            <div class="breadcrumb">EDGECAUSE-ID / {{ page_title }}</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="badge badge-info">{{ current_dataset_name or 'No dataset' }}</span>
+          <select id="themeSelect" class="form-control" style="width:auto; padding:5px 8px; font-size:12.5px;" aria-label="Theme mode">
+            <option value="system" {{ 'selected' if user.theme_preference == 'system' else '' }}>System</option>
+            <option value="light" {{ 'selected' if user.theme_preference == 'light' else '' }}>Light</option>
+            <option value="dark" {{ 'selected' if user.theme_preference == 'dark' else '' }}>Dark</option>
+          </select>
+          <a href="/settings" class="btn btn-sm">
+            {% if user.avatar_filename %}
+              <img src="/auth/avatar/{{ user.id }}" alt="" class="avatar-mini" />
+            {% else %}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            {% endif %}
+            <span>Profile</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/js/charts.js?v=3"></script>
+  <script src="/static/js/app.js?v=3"></script>
+  <script src="/static/js/pages.js?v=3"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

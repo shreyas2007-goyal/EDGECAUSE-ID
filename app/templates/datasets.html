@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="datasetStatus" class="alert hidden"></div>
+
+<div class="grid grid-sidebar">
+  <div class="panel">
+    <h2 class="panel-title">Dataset &amp; Model Controls</h2>
+    {% if user.role.value in ['ADMIN', 'RESEARCHER'] %}
+    <div class="form-group">
+      <button id="importDefaultBtn" class="btn btn-primary" style="width:100%;">Load / Initialize Default Dataset</button>
+    </div>
+    <form id="uploadZipForm" style="margin-bottom:14px; padding-top:10px; border-top:1px solid var(--border);">
+      <label class="form-label" for="haptZipFile">Import UCI HAPT Archive (.zip)</label>
+      <input id="haptZipFile" type="file" accept=".zip" class="form-control" style="margin-bottom:8px;" />
+      <button type="submit" class="btn" style="width:100%;">Upload &amp; Validate HAPT Zip</button>
+    </form>
+    <div style="padding-top:10px; border-top:1px solid var(--border);">
+      <button id="trainModelBtn" class="btn btn-blue" style="width:100%;">Train 1D CNN Model</button>
+    </div>
+    {% else %}
+    <div class="alert alert-info">Viewer role: read-only dataset inspection.</div>
+    {% endif %}
+
+    {% if dataset %}
+    <div style="margin-top:16px; font-size:12.5px; color:var(--muted);">
+      <div><strong>Source:</strong> <a href="{{ dataset.source_url }}" target="_blank" rel="noopener">UCI HAPT Repository</a></div>
+      <div><strong>License:</strong> {{ dataset.license_info }}</div>
+      <div><strong>Fallback Mode:</strong> {{ 'Offline Benchmark (Synthetic Fallback)' if dataset.is_synthetic_fallback else 'Official UCI HAPT Archive' }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Dataset Metadata &amp; Signal Inspection</h2>
+    {% if dataset %}
+    <div class="grid grid-4" style="margin-bottom:14px;">
+      <div><div class="kpi-label">Windows</div><div class="kpi-value">{{ dataset.num_samples }}</div></div>
+      <div><div class="kpi-label">Subjects</div><div class="kpi-value">{{ dataset.num_subjects }}</div></div>
+      <div><div class="kpi-label">Window / Rate</div><div class="kpi-value" style="font-size:17px;">{{ dataset.window_size }} @ {{ dataset.sampling_rate_hz }}Hz</div></div>
+      <div><div class="kpi-label">Missing Values</div><div class="kpi-value">{{ dataset.metadata_json.get('missing_values', 0) }}</div></div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label class="form-label" for="datasetSelect">Active Dataset</label>
+        <select id="datasetSelect" class="form-control">
+          {% for d in datasets %}
+          <option value="{{ d.id }}" {{ 'selected' if d.id == dataset.id else '' }}>{{ d.name }} ({{ d.num_samples }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sampleSelect">Inspect Sample ID</label>
+        <select id="sampleSelect" class="form-control">
+          {% for s in sample_ids %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div id="sampleMeta" class="alert alert-info">Select a sample to preview signal channels.</div>
+    <canvas id="datasetSampleCanvas" class="chart-canvas"></canvas>
+
+    <h3 class="panel-title" style="margin-top:16px;">Partition Split &amp; Channel Statistics (Leak-Resistant by Subject ID)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Channel</th><th>Mean</th><th>Std</th><th>Min</th><th>Max</th></tr></thead>
+        <tbody>
+          {% for ch, st in dataset.metadata_json.get('channel_stats', {}).items() %}
+          <tr><td>{{ ch }}</td><td>{{ st.mean }}</td><td>{{ st.std }}</td><td>{{ st.min }}</td><td>{{ st.max }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">No dataset imported yet. Click "Load / Initialize Default Dataset" or upload a HAPT zip.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

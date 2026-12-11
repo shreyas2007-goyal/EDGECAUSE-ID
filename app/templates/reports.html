@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h2 class="panel-title">Exportable Experiment Reports</h2>
+  <p style="color:var(--muted);">Download reproducible CSV or JSON reports for any completed experiment. All exports are recorded in the security audit log.</p>
+  {% if experiments %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Experiment</th><th>Dataset</th><th>Sample</th><th>Obs.</th><th>Export</th></tr></thead>
+      <tbody>
+        {% for e in experiments %}
+        <tr>
+          <td><strong>{{ e.experiment_code }}</strong></td>
+          <td>{{ e.dataset_name }}</td>
+          <td>{{ e.sample_id }}</td>
+          <td>{{ e.observability_level }}</td>
+          <td>
+            <a class="btn btn-sm btn-primary" href="/api/experiments/{{ e.id }}/export?fmt=csv">Download CSV</a>
+            <a class="btn btn-sm" href="/api/experiments/{{ e.id }}/export?fmt=json">Download JSON</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">No experiment reports available yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

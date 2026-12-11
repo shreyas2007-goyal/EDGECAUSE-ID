@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div id="faultStatus" class="alert hidden"></div>
+<div class="alert alert-warning"><strong>Simulation Notice:</strong> Faults injected here are controlled software-level simulations for reproducible research.</div>
+
+<div class="grid grid-sidebar">
+  <div class="panel">
+    <h2 class="panel-title">Fault Configuration</h2>
+    <form id="faultLabForm" data-catalog='{{ fault_catalog | tojson }}'>
+      <div class="form-group">
+        <label class="form-label" for="faultSample">Dataset Sample</label>
+        <select id="faultSample" class="form-control">
+          {% for s in sample_ids %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="faultStage">Pipeline Stage</label>
+        <select id="faultStage" class="form-control">
+          <option value="SENSOR">1. SENSOR</option>
+          <option value="PREPROCESSING">2. PREPROCESSING</option>
+          <option value="MODEL">3. MODEL</option>
+          <option value="RUNTIME">4. RUNTIME</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="faultType">Fault Type</label>
+        <select id="faultType" class="form-control"></select>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="faultSeverity">Severity (0.0–5.0)</label>
+          <input id="faultSeverity" type="number" step="0.1" min="0" max="5" value="0.5" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="faultSeed">Random Seed</label>
+          <input id="faultSeed" type="number" min="0" max="999999" value="42" class="form-control" />
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="faultStart">Start Position</label>
+          <input id="faultStart" type="number" min="0" max="127" value="0" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="faultDuration">Duration</label>
+          <input id="faultDuration" type="number" min="1" max="128" value="64" class="form-control" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="faultObsLevel">Observability Level</label>
+        <select id="faultObsLevel" class="form-control">
+          <option value="L3">L3 — Full stage traces &amp; config</option>
+          <option value="L2">L2 — Preprocessed + model + runtime</option>
+          <option value="L1">L1 — Model I/O + runtime</option>
+          <option value="L0">L0 — Final prediction only</option>
+        </select>
+      </div>
+      <button type="submit" id="runFaultBtn" class="btn btn-primary" style="width:100%;">Inject Fault &amp; Run Pipeline</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2 class="panel-title">Injection Outcome &amp; Signal Comparison</h2>
+    <div id="faultResultBox" class="hidden">
+      <div class="grid grid-3" style="margin-bottom:12px;">
+        <div><div class="kpi-label">Experiment ID</div><div id="resExpCode" class="kpi-value" style="font-size:16px;"></div></div>
+        <div><div class="kpi-label">Clean Prediction</div><div id="resCleanPred" class="kpi-value" style="font-size:16px;"></div></div>
+        <div><div class="kpi-label">Faulty Prediction</div><div id="resFaultyPred" class="kpi-value" style="font-size:16px;"></div></div>
+      </div>
+      <div class="alert alert-info" id="resHashes"></div>
+      <canvas id="faultCompareCanvas" class="chart-canvas"></canvas>
+      <div style="margin-top:12px;">
+        <a id="resTraceLink" href="/pipeline-trace" class="btn btn-blue">Inspect in Pipeline Trace Explorer</a>
+      </div>
+    </div>
+    <div class="empty-state" id="faultEmptyHint">Configure a fault on the left and click <strong>Inject Fault &amp; Run Pipeline</strong>.</div>
+  </div>
+</div>
+{% endblock %}
